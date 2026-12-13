@@ -68,12 +68,12 @@ Workbook name (planned for Phase 2): `VenturelyHub_Sales_Tracker_v1`
 | C | `source` | Enum | Yes | `website_form` \| `operaa_email` \| `whatsapp_business_manual` \| `whatsapp_personal_manual` \| `other` |
 | D | `source_detail` | String | No | e.g., handler name (`WA-Biz`, `WA-Personal`) or email subject ref; no raw message dump |
 | E | `contact_name` | String | Yes | Prospect full name or display name |
-| F | `contact_email` | String (lowercase) | Conditional | Lowercase trimmed; at least email or phone required |
-| G | `contact_phone` | String (E.164) | Conditional | Normalized digits with country code (e.g., `+91...`); at least email or phone required |
+| F | `contact_email` | String (lowercase) | Conditional | Normalized lowercase trimmed (`trim().toLowerCase()`); primary dedupe lookup column; at least email or phone required |
+| G | `contact_phone` | String (E.164) | Conditional | Plain-text E.164 digits with explicit `+<countrycode>` (never invent country code); secondary dedupe lookup column; at least email or phone required |
 | H | `company` | String | No | Organization name if known |
 | I | `service_interest` | String / Enum | Yes | VenturelyHub service vertical or brief topic |
 | J | `stage` | Enum | Yes | `New enquiry`, `Contacted`, `Discovery booked`, `Qualified`, `Proposal drafting`, `Proposal sent`, `Decision pending`, `Won`, `Lost`, `Nurture` |
-| K | `owner` | Enum / String | Yes | Assigned handler (Handler 1, Handler 2, Owner) |
+| K | `owner` | Enum / String | Yes | `Business WhatsApp handler`, `Personal WhatsApp handler`, or `Owner` |
 | L | `last_activity_at` | ISO-8601 UTC | Yes | Updated on every stage change, note, or touchpoint |
 | M | `last_activity_summary` | String (<=240 chars) | Yes | Concise summary of latest event |
 | N | `next_step` | String | Conditional | Required for open/Nurture leads; cleared when `Lost` or `Won` |
@@ -83,7 +83,7 @@ Workbook name (planned for Phase 2): `VenturelyHub_Sales_Tracker_v1`
 | R | `lost_reason` | String | Conditional | Optional when `stage = Lost` (e.g., `budget`, `timing`, `no_response`, `competitor`, `scope_mismatch`, `other`) |
 | S | `reopened_count` | Integer | Yes (default `0`) | Incremented when a `Lost` lead returns and reopens |
 | T | `draft_link` | URL | No | Link to Google Doc / Canva / Gmail draft awaiting human review |
-| U | `dedupe_key` | String | Yes | Primary: normalized `contact_email`; fallback if email missing: normalized `contact_phone` |
+| U | `dedupe_key` | String (Helper/Display) | Yes | Auto-computed helper/display key (normalized email if present, else normalized phone); **display only — never use as the sole duplicate lookup** |
 | V | `is_synthetic` | Boolean (`TRUE`/`FALSE`) | Yes (default `FALSE`) | Must be `TRUE` for all test runs so synthetic rows never mix with real pipeline metrics |
 
 ### Supporting Tabs
@@ -92,30 +92,36 @@ Workbook name (planned for Phase 2): `VenturelyHub_Sales_Tracker_v1`
 - **`Config_Lookup`** (reference enums): Valid `stage` values, `source` values, `owner` list, `lost_reason` codes, and automation feature flags (`website_intake_enabled = FALSE`, `operaa_forwarding_enabled = FALSE`, `meet_transcripts_enabled = FALSE`, `canva_autofill_enabled = FALSE`, `operaa_handoff_enabled = FALSE`).
 
 ### Duplicate Lead Detection Rules
-1. **Normalize before lookup:**
+1. **Normalize before lookup (never invent missing country codes):**
    - Email: `trim().toLowerCase()`.
-   - Phone: strip spaces, dashes, parentheses; normalize to E.164 format.
-2. **Two-step lookup order on every intake:**
-   - **Step 1:** If normalized `contact_email` is non-empty, search `Leads` where `contact_email` matches.
-   - **Step 2:** If no email match and normalized `contact_phone` is non-empty, search `Leads` where `contact_phone` matches.
-3. **Merge vs. Create behavior:**
-   - **No match found:** Create new `Leads` row (`stage = New enquiry`, `reopened_count = 0`) and log `intake` in `Activity_Log`.
-   - **Match found:** Do **not** create a new row. Append a dated summary to `notes` and `Activity_Log` (`dedupe_merge`), fill empty contact fields (e.g., add `contact_email` if previously phone-only), and update `last_activity_at` / `last_activity_summary`.
+   - Phone: strip spaces, dashes, and parentheses; **must include an explicit `+<countrycode>`** (E.164, e.g., `+919876543210`). Never invent or assume a default country code—if absent, prompt the handler or route automated payloads to `Error_Queue`.
+   - `Leads!U` (`dedupe_key`) is a **helper/display column only**; never rely on it as the sole duplicate lookup (an existing row with both email and phone displays email in `U`, so a phone-only enquiry would miss `U`).
+2. **Two-step separate lookup order on every intake (multi-row check):**
+   - **Step 1 (Email first):** If normalized `contact_email` is non-empty, search **all** rows in `Leads` matching `Leads!F` (`contact_email`) (e.g., `find_many_rows` on `COL$F`).
+   - **Step 2 (Phone second):** Only if Step 1 finds **0** matches (or incoming email is empty) and normalized `contact_phone` is non-empty, search **all** rows in `Leads` matching `Leads!G` (`contact_phone`) (e.g., `find_many_rows` on `COL$G`).
+3. **Collision, Merge vs. Create behavior:**
+   - **Ambiguous / shared collision (> 1 matching row in Step 1 or Step 2):** Do **not** merge automatically. Log an `open` review item in `Error_Queue` (and flag in `Activity_Log` if needed) for human resolution.
+   - **Exact 1 match found:** Do **not** create a new row.
+     - If matched by email and incoming `contact_phone` differs from an existing non-empty `contact_phone`, **preserve the existing phone** and flag the changed phone number for human review (`notes`, `Activity_Log`, and `Error_Queue`).
+     - If matched by phone on a phone-only row and incoming enquiry provides a confirmed `contact_email`, merge only the confirmed email (plus append dated summary to `notes` and update `last_activity_at` / `last_activity_summary`) and log `dedupe_merge` in `Activity_Log`.
+   - **No match found (0 rows in Step 1 and Step 2):** Create 1 new `Leads` row (`stage = New enquiry`, `reopened_count = 0`) and log `intake` in `Activity_Log`.
    - **Special case — Matched lead has `stage = Lost`:** Do not overwrite history silently. Reopen only on an explicit new enquiry/inbound touchpoint (or manual handler trigger): set `stage = New enquiry` (or `Contacted`), increment `reopened_count`, preserve previous `lost_reason` in `Activity_Log` (`reopened`), and set a new `next_step` / `next_step_date`.
+4. **Pre-write API validation rule for future Zaps:**
+   - Google Sheets API v4 `values.*` writes bypass the spreadsheet's UI `strict: true` Data Validation. Every future Zapier workflow (Phases 3–5) **must** normalize fields, require explicit country codes on phones, execute the two-step `COL$F` → `COL$G` multi-row check, and validate all enums/required/`Lost`/`Nurture` rules via Zapier Filters/Paths **before** writing to `Leads` (routing invalid payloads to `Error_Queue`).
 
 ---
 
 ## 2. Safe Manual Capture Path (Two WhatsApp Numbers)
 
 - **Scope & safety rule:** Regular WhatsApp Business app (Number 1) and personal WhatsApp (Number 2) remain purely manual in v1.0. No unofficial APIs, browser scraping, or WhatsApp consumer UI automation.
-- **Capture interface:** A simple **Google Form** ("VenturelyHub Manual Lead Capture") linked to a `Manual_Intake_Staging` tab (or direct entry in `Manual_Intake_Staging`), restricted to the two handlers and owner.
+- **Capture interface:** Direct manual entry into the `VenturelyHub_Sales_Tracker_v1` Google Sheet (`Leads` + `Activity_Log`), guided by `Config_Lookup!K1:L7` and `docs/manual-whatsapp-capture.md` (Zapier's `GoogleFormsCLIAPI` cannot create forms, and no form is published in v1.0 Phase 2).
 - **Required fields on manual entry (target < 60 seconds):**
   - `source`: `whatsapp_business_manual` or `whatsapp_personal_manual`
-  - `owner`: Handler 1 / Handler 2 / Owner
-  - `contact_name`, `contact_phone` (normalized E.164), optional `contact_email` & `company`
+  - `owner`: `Business WhatsApp handler`, `Personal WhatsApp handler`, or `Owner`
+  - `contact_name`, `contact_phone` (explicit `+<countrycode>` + digits, never invented), optional `contact_email` (lowercase trimmed) & `company`
   - `service_interest`, `consent_preferences`, `next_step`, `next_step_date`
   - Concise 1–2 line summary in `notes` (never paste full personal chat transcripts)
-- **Processing:** A Phase 2 Zapier workflow (or Google Apps Script / Zapier trigger on new Form response / row) normalizes phone/email, runs the 2-step duplicate check against `Leads`, and either inserts a new `New enquiry` row or appends to the existing lead + `Activity_Log`.
+- **Processing:** Handlers perform the two-step check (`contact_email` Col `F` first, then `contact_phone` Col `G` separately—never relying solely on helper `dedupe_key` Col `U`), flagging ambiguous collisions or changed phones for human review rather than merging blindly.
 
 ---
 
@@ -176,7 +182,7 @@ Workbook name (planned for Phase 2): `VenturelyHub_Sales_Tracker_v1`
 ### Error Handling
 - Wrap multi-step Zaps with explicit filter guards (e.g., ignore `consent_preferences = opted_out`, ignore rows missing both email and phone, ignore internal domain test noise unless `is_synthetic = TRUE` during test runs).
 - Route Zapier execution errors / malformed intake rows into the `Error_Queue` tab and create an internal owner alert (never silent drops).
-- Require idempotent `dedupe_key` checks before row creation so retries never duplicate leads.
+- Require pre-write Zapier Filters/Paths and idempotent two-step `COL$F` → `COL$G` multi-row deduplication checks (`find_many_rows`) before row creation/update, because Google Sheets API `values.*` writes bypass the spreadsheet's UI Data Validation rules.
 
 ### Human Review Checkpoints
 1. **No Auto-Send Gate:** All outbound emails/proposals remain drafts (`Gmail` Draft / `Google Docs` Draft / Canva Edit Draft). Only a human clicks Send.

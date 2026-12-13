@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-13T17:55:00+05:30
+updated: 2026-12-13T23:12:00+05:30
 ---
 
 # Project State
@@ -7,19 +7,19 @@ updated: 2026-12-13T17:55:00+05:30
 ## Current Position
 
 **Milestone:** v1.0 — VenturelyHub Sales Automation
-**Phase:** 2 - System of Record & Manual WhatsApp Capture
-**Status:** awaiting_approval (Phase 2 built & verified; stop before Phase 3)
-**Plan:** Plan 2.1 & 2.2 complete; awaiting owner review before Phase 3
+**Phase:** 4 - Proposal Drafting & Human-Review Gates
+**Status:** awaiting_approval (Phase 4 complete & verified; stop before Phase 5)
+**Plan:** Plan 4.1 & 4.2 complete; awaiting owner review before Phase 5
 
 ## Last Action
 
-Connected `GoogleSheetsV2CLIAPI` (`024852ce-175f-8387-9113-2857c318b0b3`), created `VenturelyHub_Sales_Tracker_v1` (`1AEI0UHv56bRiL_4qyO0T7nKpQPh3xU7mfwqhP5LXvtQ`) with exact 4 tabs (`Leads`, `Activity_Log`, `Error_Queue`, `Config_Lookup`), data validation, conditional formatting, and `dedupe_key` normalization; authored `docs/manual-whatsapp-capture.md`; and completed synthetic verification (`is_synthetic = TRUE`).
+Verified Canva connection (`02e6f48e-9957-8ef8-9298-aa3c4cd18d9a`) via Zapier MCP and confirmed automated Canva Brand Template autofill is unavailable (`brand-templates` = `[]`, `autofill` capability absent; `BLK-04`). Implemented local Markdown fallback (`docs/proposal-blueprint.md`, `docs/venturelyhub-services-catalog.md`) with 5-point human-review checklist and `[TBD — OWNER REVIEW]` commercial placeholders, kept follow-up emails out of scope (`DEC-02`), and passed all 4 synthetic Phase 4 tests (`is_synthetic = TRUE`).
 
 ## Next Steps
 
-1. Owner reviews Phase 2 Sheet (`VenturelyHub_Sales_Tracker_v1`), `docs/manual-whatsapp-capture.md`, and `.gsd/phases/2/VERIFICATION.md`.
-2. Owner confirms whether to keep or clear the 3 `is_synthetic = TRUE` test rows before real enquiries are entered, and verifies `DEC-01` (Zapier plan), `DEC-02` (draft destination), plus Phase 3 blockers (`BLK-01`, `BLK-02`, `BLK-03`).
-3. When approved, run `/plan 3` for Phase 3 (Calendar Sync, Call Notes & Conditional Intake Verification).
+1. Owner reviews `docs/proposal-blueprint.md`, `docs/venturelyhub-services-catalog.md`, `.gsd/phases/4/synthetic-proposal-sample.md`, and `.gsd/phases/4/VERIFICATION.md`.
+2. Owner decides whether to supply commercial pricing/scope/terms (`BLK-05`), confirm `DEC-02` (follow-up draft destination), or upgrade Canva to Brand Templates (`BLK-04`) vs. keeping local Markdown / approving Google Docs later.
+3. Wait for owner approval before running `/plan 5` (Phase 5: Lost / Nurture Lifecycle, Error Handling & End-to-End Dry Run).
 
 ## Active Decisions
 

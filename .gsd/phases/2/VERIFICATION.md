@@ -1,17 +1,17 @@
 ---
 phase: 2
-verified: 2026-12-13T12:30:00Z
+verified: 2026-12-13T12:59:36Z
 status: passed
-score: 7/7 must-haves verified
-is_re_verification: false
+score: 6/6 must-haves verified
+is_re_verification: true
 ---
 
-# Phase 2 Verification
+# Phase 2 Verification (Re-Verification After Deduplication Correction)
 
-## Verification Scope & Independence Boundary
+## Verification Scope & Independence
 
-- **Verified directly in local repository:** File existence/sizes, `.gsd/` structural & cross-document consistency (`SPEC.md`, `ROADMAP.md`, `REQUIREMENTS.md`, `STATE.md`, `JOURNAL.md`, `2.1-PLAN.md`, `2.2-PLAN.md`, `2.1-SUMMARY.md`, `2.2-SUMMARY.md`), full content audit of `docs/manual-whatsapp-capture.md`, GSD Doctor structural checks via `node`, stub/PII scan, and `git status` / `git log` / `git branch -vv` confirming zero application code, zero Phase 2 execution commits, and zero pushes.
-- **Recorded from Zapier MCP read-backs (not re-queried by subagent):** Subagents do not have Zapier MCP access, so external `VenturelyHub_Sales_Tracker_v1` Google Sheet state, `GoogleSheetsV2CLIAPI` OAuth connection state, and `list_workflows` output were not re-executed live; instead, their recorded Zapier action run IDs and read-back summaries in `.gsd/phases/2/2.1-SUMMARY.md` and `.gsd/phases/2/2.2-SUMMARY.md` were checked for completeness and cross-file consistency.
+- **Directly verified in local repository:** File existence and line counts, full `git diff` of uncommitted Phase 2 correction changes, `.gsd/` planning & requirements alignment (`SPEC.md`, `REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`, `JOURNAL.md`, `2.1-PLAN.md`, `2.2-PLAN.md`, `2.1-SUMMARY.md`, `2.2-SUMMARY.md`), full content audit of `docs/manual-whatsapp-capture.md`, GSD Doctor structural & Phase 2 consistency checks via `node` (`145/145`, `100/100`), zero-application-code scan, and `git status` / `git branch -vv` / `git reflog` confirming zero commits or pushes for the Phase 2 correction.
+- **Directly verified live via Zapier MCP (read-only):** Re-queried `VenturelyHub_Sales_Tracker_v1` (`1AEI0UHv56bRiL_4qyO0T7nKpQPh3xU7mfwqhP5LXvtQ`) via `GoogleSheetsV2CLIAPI` (`connection_id: 024852ce-175f-8387-9113-2857c318b0b3`) and `list_workflows` to confirm live tabs, 22-column `Leads` headers, `dedupe_key` `ARRAYFORMULA`, `TEXT` formatting and `strict: true` validations on `Leads!F:G` and `Leads!O`, `Config_Lookup!A1:L15` SOP/flags, all 7 synthetic `Leads` rows, 10 `Activity_Log` rows, 2 `Error_Queue` rows, live two-step `find_many_rows` lookups on `COL$F` and `COL$G`, `is_synthetic = FALSE` isolation (`[]`), and `0` Zapier workflows.
 
 ---
 
@@ -21,157 +21,104 @@ is_re_verification: false
 
 | # | Truth / Requirement | Source | Verification Mode | Status | Evidence Summary |
 |---|---|---|---|---|---|
-| 1 | Google Sheets (`GoogleSheetsV2CLIAPI`) connection explicitly approved before writes | `2.1-PLAN.md` | Local git history + Recorded Zapier MCP | ✓ VERIFIED | Pre-execution commit `01db130` had `.gsd/STATE.md` paused at Task 1 of Plan 2.1 awaiting user OAuth approval; `2.1-SUMMARY.md` records `list_zapier_connections` active connection `024852ce-175f-8387-9113-2857c318b0b3` (`srisaikirantambalkar@gmail.com`). |
-| 2 | `VenturelyHub_Sales_Tracker_v1` created with exact 4 tabs (`Leads`, `Activity_Log`, `Error_Queue`, `Config_Lookup`) and exact `SPEC.md` `A`–`V` schema (no invented columns) | `SPEC.md`, `ROADMAP.md`, `2.1-PLAN.md` | Recorded Zapier MCP + Local schema match | ✓ VERIFIED | `2.1-SUMMARY.md` records spreadsheet `1AEI0UHv56bRiL_4qyO0T7nKpQPh3xU7mfwqhP5LXvtQ` created (`run_d0cd3cc6`), tabs set (`run_07e1a64c`), values written (`run_62ac69a0`, `run_fb84102f`), validations/formatting applied (`run_3a84b8fa`), and read back (`run_ba2b3ea4`, `run_0030d867`). |
-| 3 | `owner` includes `Business WhatsApp handler` and `Personal WhatsApp handler`, and all 5 conditional feature flags are `FALSE` | `2.1-PLAN.md`, `SPEC.md` | Local SOP + Recorded Zapier MCP | ✓ VERIFIED | `docs/manual-whatsapp-capture.md` uses exact role labels `Business WhatsApp handler` and `Personal WhatsApp handler`; `2.1-SUMMARY.md` records `Config_Lookup!A1:L11` read-back (`run_0030d867`) containing those labels plus all 5 conditional flags set to `FALSE`. |
-| 4 | Manual WhatsApp capture SOP documented cleanly in `docs/manual-whatsapp-capture.md` without automating or connecting either WhatsApp account | `2.2-PLAN.md`, `SPEC.md`, `REQ-04` | Local empirical inspection | ✓ VERIFIED | `docs/manual-whatsapp-capture.md` (92 lines) covers all 5 Task 1 requirements, exact 10 stages, all `SPEC.md` enums, email-first/phone-second dedupe, `Lost`/`Nurture` rules, Sheet-entry vs Google Form rationale (`GoogleFormsCLIAPI`), and zero WhatsApp automation. |
-| 5 | All 6 synthetic test checks (`is_synthetic = TRUE`) verified with read-back proof (validation, normalization, email-first/phone-second dedupe merge, `Lost` + reopen, `Nurture` future date, `is_synthetic` isolation) | `2.2-PLAN.md`, `ROADMAP.md`, `REQ-02`, `REQ-03` | Recorded Zapier MCP read-backs | ✓ VERIFIED | `2.2-SUMMARY.md` records `run_fb7d6f14`, `run_be760a5b`, `run_ba2b3ea4`, `run_bf823dcf`..`run_5c06406d` (+ cleanup `run_8913ae30`), `run_25e09ab5`, `run_1e18f3f7`, `run_29343985`, `run_cf70ef07`, `run_6ac6dd87`, `run_0087b3cb`, `run_7cd0089f`, `run_d7c1c167` with 0 duplicate rows and `is_synthetic = FALSE` lookup returning `[]`. |
-| 6 | GSD Doctor structural/artifact checks pass and planning docs (`ROADMAP.md`, `REQUIREMENTS.md`, `STATE.md`, `JOURNAL.md`) are consistent | `ROADMAP.md`, `PROJECT_RULES.md` | Local `node` check | ✓ VERIFIED | Node validation script passed `176/176` structural, schema, SOP, cross-summary, and repository checks (`FAILED: 0`). |
-| 7 | Zero Zaps, reminders, external messages, application code, Phase 2 execution commits, or pushes | `2.1-PLAN.md`, `2.2-PLAN.md`, `SPEC.md` | Local `git` + Recorded Zapier MCP | ✓ VERIFIED | `git status` shows only `.gsd/` updates and `docs/manual-whatsapp-capture.md`; zero application code files; `HEAD` (`01db130`) predates Phase 2 execution (`17:51–17:55`); `origin/main` remains at `6df0e78` (0 pushes); `list_workflows` recorded as `[]` in `2.1-SUMMARY.md` and `2.2-SUMMARY.md`. |
+| 1 | Approved 22-column `Leads` schema (`A`–`V`) preserved in `SPEC.md` & live Sheet, and `dedupe_key` (`Col U`) explicitly marked helper/display-only (never sole lookup) | `SPEC.md`, `2.1-PLAN.md`, Prompt Check 1 | Local `SPEC.md` + Live Zapier Sheet read-back | ✓ VERIFIED | `SPEC.md` lines 64–88 & 98 define exact `A`–`V` columns and mark `U` (`dedupe_key`) display-only (`never use as the sole duplicate lookup`); live `Leads!A1:Z20` (`run_205d0864`), `Leads!A1:Z15` grid data (`run_98d0eb48`), and `find_many_rows` dynamic columns (`COL$A`..`COL$V`) match 22 columns with `U1` `ARRAYFORMULA` and blank `W`–`Z`. |
+| 2 | `SPEC.md`, `REQUIREMENTS.md`, `docs/manual-whatsapp-capture.md`, and `Config_Lookup` enforce: email (`Col F`) first, phone (`Col G`) separately second, explicit country code without inventing one, shared collisions flagged in `Error_Queue`, changed phone on email match preserved & flagged, and pre-write Zapier lookups/validation due to Sheets API `values.*` UI bypass | `SPEC.md`, `REQUIREMENTS.md`, `docs/manual-whatsapp-capture.md`, Prompt Check 2 | Local file inspection + Live Sheet validation/SOP read-back | ✓ VERIFIED | Verified in `SPEC.md` (lines 71–72, 95–110, 121–127, 185), `REQUIREMENTS.md` (`REQ-03`, lines 19 & 50), `docs/manual-whatsapp-capture.md` (lines 20–43, 56, 91–93), `Config_Lookup!K1:L7` (`run_8abf8aa1`), and live `Leads!F2:G1000` `strict: true` validations + `TEXT` format on `G` (`run_98d0eb48`, `run_e668627d`). |
+| 3 | All 5 synthetic regression test cases documented with empirical Zapier `run_*` IDs in `2.2-SUMMARY.md` and verified in live `Leads`, `Activity_Log`, and `Error_Queue` (`is_synthetic = TRUE`) | `2.2-SUMMARY.md`, `REQUIREMENTS.md`, Prompt Check 3 | `2.2-SUMMARY.md` audit + Live Zapier MCP read-backs | ✓ VERIFIED | `2.2-SUMMARY.md` (lines 17–23) records baseline + Cases 1–5 with `run_*` IDs (`run_26d2f9a2`, `run_6cd5614c`, `run_4c994372`, `run_46a4c9b2`, `run_c735ae5d`, `run_db9919f7`, `run_38849f7f`, `run_1d99b0f4`, `run_33601ac6`, `run_d8566400`, `run_7e4e150c`). Live read-backs confirm `VH-20261213-T01`..`T07` (`run_205d0864`), `EVT-20261213-T01`..`T10` (`run_e7ea2bcf`), `ERR-20261213-T01`..`T02` (`run_25b0fc2d`), `COL$G` lookup (`run_f18f0979`), `COL$F` lookups (`run_2ce6c8fc`, `run_51a450bd`, `run_b19e55dd`), and `is_synthetic = FALSE` returning `[]` across all 3 data tabs (`run_80606733`, `run_c170e7c4`, `run_80bc1963`). |
+| 4 | Manual WhatsApp capture remains safe & non-automated, `Lost`/`Nurture` rules & all 5 `Config_Lookup` flags (`FALSE`) hold, and zero Zaps/reminders/messages exist | `2.1-PLAN.md`, `2.2-PLAN.md`, `SPEC.md` | Local SOP + Live `list_workflows` & Sheet read-backs | ✓ VERIFIED | `docs/manual-whatsapp-capture.md` forbids automating either WhatsApp account; `Config_Lookup!A1:L15` (`run_8abf8aa1`) has 10 exact stages, `Business WhatsApp handler` / `Personal WhatsApp handler` / `Owner`, and all 5 flags `FALSE`; `Leads!O2:O1000` `strict: true` enforces `Lost` blank / `Nurture` future date (`run_98d0eb48`); live `list_workflows` returned `{"data": []}`. |
+| 5 | Zero application code added and GSD Doctor structural & Phase 2 consistency checks pass `100/100` | `ROADMAP.md`, `PROJECT_RULES.md`, Prompt Check 3 | Local `node` validation suite | ✓ VERIFIED | `node -e` suite passed `145/145` checks (`health_score: "100/100"`, `failures: []`): 0 application-code files, 27 workflows, 12 skills, 5 subagents, 24 templates, 8 `.ps1` UTF-8 BOM checks, 0 stubs, and full cross-doc consistency. |
+| 6 | `git status` shows uncommitted Phase 2 correction files only (zero commits, zero pushes) | Prompt Check 3 | Local `git` inspection | ✓ VERIFIED | `git status --porcelain -uall` shows only the Phase 2 correction files modified (`0` untracked files); `git branch -vv` and `git reflog -n 5` confirm `HEAD` and `origin/main` remain at pre-correction commit `1f5fce5` (`0` new commits, `0` pushes). |
 
 ---
 
 ### Artifacts
 
-| Path | Exists | Substantive | Consistent / Wired | Notes |
+| Path | Exists | Substantive | Wired / Consistent | Notes |
 |---|---|---|---|---|
-| `docs/manual-whatsapp-capture.md` | ✓ (92 lines) | ✓ (0 stubs) | ✓ | Matches `SPEC.md` Sections 1, 2, 6 and all 5 points of `2.2-PLAN.md` Task 1 |
-| `.gsd/phases/2/2.1-SUMMARY.md` | ✓ (29 lines) | ✓ | ✓ | Records Spreadsheet ID, connection ID, tab/flag read-backs, `run_ba2b3ea4`, `list_workflows: []` |
-| `.gsd/phases/2/2.2-SUMMARY.md` | ✓ (21 lines) | ✓ | ✓ | Records all 6 synthetic test checks, `run_ba2b3ea4` cross-match, `Activity_Log` (`run_0087b3cb`), `list_workflows: []` |
-| `.gsd/REQUIREMENTS.md` | ✓ (57 lines) | ✓ | ✓ | Marks `REQ-01`–`REQ-04` `Complete` and `REQ-05`–`REQ-10` `Pending` in both tables |
-| `.gsd/ROADMAP.md` | ✓ (134 lines) | ✓ | ✓ | Plan 2.1 & 2.2 checked `[x]`, Progress Summary `2/2 (100%)` |
-| `.gsd/STATE.md` | ✓ (50 lines) | ✓ | ✓ | `Status: awaiting_approval (Phase 2 built & verified; stop before Phase 3)` |
-| `.gsd/JOURNAL.md` | ✓ (53 lines) | ✓ | ✓ | Session `2026-12-13 17:55` logs Sheet ID, SOP, synthetic tests, API finding, and 0 Zaps |
+| `.gsd/SPEC.md` | ✓ (223 lines) | ✓ | ✓ | `FINALIZED`; preserves `A`–`V`, marks `Col U` helper-only, enforces `COL$F` → `COL$G` + country code + review queues + API pre-write rule |
+| `.gsd/REQUIREMENTS.md` | ✓ (57 lines) | ✓ | ✓ | `REQ-01`–`REQ-04` `Complete`, `REQ-05`–`REQ-10` `Pending`; `REQ-03` updated for two-step lookup, explicit country codes, review flags, Zapier pre-write validation, and 5-case suite |
+| `docs/manual-whatsapp-capture.md` | ✓ (99 lines) | ✓ (0 stubs) | ✓ | Enforces email (`Col F`) first, phone (`Col G`) second, `Col U` helper-only, explicit `+<countrycode>`, collision & changed-phone `Error_Queue` review, and Section 4 Zapier API bypass warning |
+| `.gsd/phases/2/2.1-SUMMARY.md` | ✓ (28 lines) | ✓ | ✓ | Records Sheet ID `1AEI0UHv56bRiL_4qyO0T7nKpQPh3xU7mfwqhP5LXvtQ`, connection `024852ce-175f-8387-9113-2857c318b0b3`, `run_7a581624`, `run_6d887f86`, `list_workflows: []` |
+| `.gsd/phases/2/2.2-SUMMARY.md` | ✓ (23 lines) | ✓ | ✓ | Documents all 5 regression cases with empirical Zapier `run_*` IDs, 7 synthetic `Leads` / 10 `Activity_Log` / 2 `Error_Queue` rows, and `list_workflows: []` |
+| `.gsd/STATE.md` | ✓ (50 lines) | ✓ | ✓ | `awaiting_approval`; accurately reflects 7 `Leads` rows (2–8), 10 `Activity_Log` rows (2–11), 2 `Error_Queue` rows (2–3) |
+| `.gsd/JOURNAL.md` | ✓ (69 lines) | ✓ | ✓ | Logs Session `2026-12-13 18:27` Phase 2 correction and verification state |
+| `.gsd/ROADMAP.md` | ✓ (134 lines) | ✓ | ✓ | Phase 2 marked `Complete`, Plans 2.1 & 2.2 checked `[x]` (`2/2 | 100%`) |
 
 ---
 
-### Key Links (Cross-Artifact Consistency)
+## Empirical Command & Live Zapier Evidence
 
-| From | To | Via | Status |
-|---|---|---|---|
-| `docs/manual-whatsapp-capture.md` | `.gsd/SPEC.md` | Exact 10 stages, `whatsapp_business_manual` / `whatsapp_personal_manual`, `dedupe_key`, `Activity_Log` fields, `Lost`/`Nurture` rules | ✓ ALIGNED |
-| `.gsd/phases/2/2.1-SUMMARY.md` | `.gsd/phases/2/2.2-SUMMARY.md` | Shared Sheet ID `1AEI0UHv56bRiL_4qyO0T7nKpQPh3xU7mfwqhP5LXvtQ` and validation read-back `run_ba2b3ea4` | ✓ ALIGNED |
-| `.gsd/phases/2/2.2-SUMMARY.md` | `.gsd/ROADMAP.md` & `.gsd/REQUIREMENTS.md` | `REQ-02`, `REQ-03`, `REQ-04` marked `Complete` with synthetic isolation (`is_synthetic = TRUE`) | ✓ ALIGNED |
+### 1. Live Zapier MCP Verification (`VenturelyHub_Sales_Tracker_v1` & Workflows)
 
----
+- **`list_workflows`:** Returned `{"data": []}` (0 Zapier workflows created).
+- **`list_zapier_connections(selected_api="GoogleSheetsV2CLIAPI")`:** Active connection `024852ce-175f-8387-9113-2857c318b0b3` (`srisaikirantambalkar@gmail.com`).
+- **`google_sheets_get_spreadsheet_by_id` (`run_cc57a9fd`):** Confirmed title `VenturelyHub_Sales_Tracker_v1` and exact 4 sheets (`Leads`, `Activity_Log`, `Error_Queue`, `Config_Lookup`) plus conditional formatting rules on `$U2` duplicate helper highlights and `$V2=TRUE` synthetic blue highlight.
+- **`google_sheets_make_api_get_request` (`run_98d0eb48`, `run_e668627d`):** Confirmed `Leads!A1:V1` headers (`U1` formula `={"dedupe_key"; ARRAYFORMULA(IF((F2:F="")*(G2:G=""), "", IF(F2:F<>"", LOWER(TRIM(F2:F)), "+" & REGEXREPLACE(TO_TEXT(G2:G), "[^0-9]", ""))))}`), `Leads!F2:F1000` `strict: true` lowercase-trimmed email validation, `Leads!G2:G1000` `numberFormat.type = TEXT` with `strict: true` regex `^\+[1-9][0-9]{6,14}$` (`never invent a country code`), and `Leads!O2:O1000` `strict: true` `Lost`/`Nurture` validation.
+- **`google_sheets_make_api_get_request` (`run_205d0864`, `run_e7ea2bcf`, `run_25b0fc2d`, `run_8abf8aa1`, `run_69e9aac7`, `run_e8809649`, `run_dd36d267`):**
+  - `Leads!A1:Z20`: Header + 7 synthetic rows (`VH-20261213-T01`..`T07`, cols `W`–`Z` empty); `Leads!A21:Z100` empty.
+  - `Activity_Log!A1:H20`: Header + 10 rows (`EVT-20261213-T01`..`T10`, all `is_synthetic = TRUE`); `A21:H100` empty.
+  - `Error_Queue!A1:H20`: Header + 2 `open` review rows (`ERR-20261213-T01` Case 2 changed phone on `VH-20261213-T01`; `ERR-20261213-T02` Case 5 collision on `shared.office@example.com`, both `is_synthetic = TRUE`); `A21:H100` empty.
+  - `Config_Lookup!A1:L15`: Exact 10 stages, 5 sources, 3 owners (`Business WhatsApp handler`, `Personal WhatsApp handler`, `Owner`), all 5 feature flags `FALSE`, and updated 5-step SOP + Forms/API note in `K1:L7`.
+- **Live `find_many_rows` (`google_sheets_lookup_spreadsheet_rows_advanced`):**
+  - `COL$G = "+15550100101"` (`run_f18f0979`, immediately following `run_38849f7f`) matched Row 2 (`VH-20261213-T01`) despite `COL$U` displaying `"alex.test+biz@example.com"`.
+  - `COL$F = "alex.test+biz@example.com"` (`run_2ce6c8fc`) returned Row 2 preserving `COL$G = "+15550100101"` and flagging `+15550109999` in `COL$P`.
+  - `COL$F = "shared.office@example.com"` (`run_51a450bd`) returned 2 rows (`VH-20261213-T06`, `VH-20261213-T07`).
+  - `COL$F = "nonexistent.case4@example.com"` (`run_b19e55dd`) returned `[]`.
+  - `is_synthetic = FALSE` across `Leads` (`run_80606733`), `Activity_Log` (`run_c170e7c4`), and `Error_Queue` (`run_80bc1963`) all returned `[]`.
 
-## Empirical Command Evidence (Local Repository)
+### 2. GSD Doctor Structural, Content & Zero-Application-Code Suite (`node -e`)
 
-### 1. File & Line-Count Check
-Command:
-```bash
-wc -l .gsd/SPEC.md .gsd/ROADMAP.md .gsd/REQUIREMENTS.md .gsd/STATE.md .gsd/DECISIONS.md .gsd/JOURNAL.md .gsd/TODO.md .gsd/phases/2/RESEARCH.md .gsd/phases/2/2.1-PLAN.md .gsd/phases/2/2.2-PLAN.md .gsd/phases/2/2.1-SUMMARY.md .gsd/phases/2/2.2-SUMMARY.md docs/manual-whatsapp-capture.md
-```
-Observed output:
-```text
-     217 .gsd/SPEC.md
-     134 .gsd/ROADMAP.md
-      57 .gsd/REQUIREMENTS.md
-      50 .gsd/STATE.md
-      79 .gsd/DECISIONS.md
-      53 .gsd/JOURNAL.md
-      18 .gsd/TODO.md
-      29 .gsd/phases/2/RESEARCH.md
-      69 .gsd/phases/2/2.1-PLAN.md
-      61 .gsd/phases/2/2.2-PLAN.md
-      29 .gsd/phases/2/2.1-SUMMARY.md
-      21 .gsd/phases/2/2.2-SUMMARY.md
-      92 docs/manual-whatsapp-capture.md
-     909 total
-```
+Note: `bash scripts/validate-all.sh` exited with code `2` (`command not found` on `\r`) because the Phase 1 bundled `scripts/*.sh` files from commit `01db130` have CRLF line endings; `which gsd` and `which gsd-doctor` returned not found. Running all `scripts/validate-*.sh` checks + `.gsd/` structural, schema, SOP, cross-summary, stub, and zero-application-code checks via `node -e` passed `145/145`:
 
-### 2. GSD Doctor Structural, Content & Consistency Check via `node`
-Note: `bash scripts/validate-all.sh` exited with code `2` (`command not found` on `\r`) because the bundled `scripts/*.sh` files from Phase 1 commit `01db130` contain CRLF line endings; `which gsd` returned `gsd not found`. Equivalent GSD structural checks plus Phase 2 content/consistency/zero-app-code checks were executed via `node`:
-
-Observed output (inventory counts):
 ```json
 {
-  "workflows": 27,
-  "skills": 12,
-  "subagents": 5,
-  "templates": 24,
-  "examples": 4,
-  "phase2_files": 5
+  "total": 145,
+  "passed": 145,
+  "failed": 0,
+  "health_score": "100/100",
+  "failures": []
 }
 ```
-Observed output (176-check `node -e` suite):
-```text
-TOTAL CHECKS: 176
-PASSED: 176
-FAILED: 0
-ALL GSD DOCTOR & PHASE 2 CONSISTENCY CHECKS PASSED
-```
-Checks covered:
-- All 7 core `.gsd/*.md` files and all 6 Phase 2 deliverables (`RESEARCH.md`, `2.1-PLAN.md`, `2.2-PLAN.md`, `2.1-SUMMARY.md`, `2.2-SUMMARY.md`, `docs/manual-whatsapp-capture.md`) exist and are non-empty.
-- `.gsd/SPEC.md` has `Status: FINALIZED` and defines all 22 `Leads` columns (`A`–`V`).
-- `.gsd/ROADMAP.md` marks Plan 2.1 and 2.2 `[x]` (`2/2 | 100%`), `.gsd/REQUIREMENTS.md` marks `REQ-01`..`REQ-04` `Complete` and `REQ-05`..`REQ-10` `Pending` in both tables, `.gsd/STATE.md` reflects `Phase: 2` and `awaiting_approval`.
-- `docs/manual-whatsapp-capture.md` includes all 10 exact pipeline stages, `Business WhatsApp handler`, `Personal WhatsApp handler`, `whatsapp_business_manual`, `whatsapp_personal_manual`, `dedupe_merge`, `intake`, `stage_change`, `reopened`, `reopened_count`, `next_step_date`, `lost_reason` (`budget`, `timing`, `no_response`, `competitor`, `scope_mismatch`, `other`), `consent_preferences` (`allowed`, `pending_confirmation`, `opted_out`), `is_synthetic`, `GoogleFormsCLIAPI` rationale, `trim` + `lowercase`, `E.164`, no WhatsApp automation, and no auto-send.
-- `2.1-SUMMARY.md` and `2.2-SUMMARY.md` cross-reference the same Spreadsheet ID (`1AEI0UHv56bRiL_4qyO0T7nKpQPh3xU7mfwqhP5LXvtQ`), `GoogleSheetsV2CLIAPI` connection ID (`024852ce-175f-8387-9113-2857c318b0b3`), shared validation run ID (`run_ba2b3ea4`), all 4 tabs, all 5 conditional flags (`FALSE`), and `list_workflows` = `[]`.
-- All 27 `.agent/workflows/*.md`, 12 `.agents/skills/*/SKILL.md`, 5 `.agents/agents/*.md`, and 24 `.gsd/templates/*.md` pass frontmatter/heading checks.
-- Zero unexpected directories or application-code extensions (`.js`, `.ts`, `.tsx`, `.jsx`, `.py`, `.go`, `.rb`, `.php`, `.java`, `.json`, `.env`) exist in the repository.
 
-### 3. Anti-Pattern, Stub, PII & Script Encoding Scan (`node -e`)
-Observed output:
-```text
-docs/manual-whatsapp-capture.md: stub_matches=0
-.gsd/phases/2/RESEARCH.md: stub_matches=0
-.gsd/phases/2/2.1-PLAN.md: stub_matches=0
-.gsd/phases/2/2.2-PLAN.md: stub_matches=0
-.gsd/phases/2/2.1-SUMMARY.md: stub_matches=0
-.gsd/phases/2/2.2-SUMMARY.md: stub_matches=0
-docs/manual-whatsapp-capture.md: emails=["alex@acme.com"] phones=["+919876543210","+15550100101"]
-.gsd/phases/2/RESEARCH.md: emails=[] phones=[]
-.gsd/phases/2/2.1-PLAN.md: emails=[] phones=[]
-.gsd/phases/2/2.2-PLAN.md: emails=["synthetic+biz1@example.com","synthetic+pers1@example.com"] phones=["+15550100101","+15550100102"]
-.gsd/phases/2/2.1-SUMMARY.md: emails=["srisaikirantambalkar@gmail.com"] phones=[]
-.gsd/phases/2/2.2-SUMMARY.md: emails=["Alex.Test+Biz@Example.COM","alex.test+biz@example.com","priya.test@example.com","priya.test@example.com"] phones=["+1 (555) 010-0102","+15550100102"]
-scripts_sh_crlf=["search_repo.sh","setup_search.sh","validate-agents.sh","validate-all.sh","validate-encoding.sh","validate-skills.sh","validate-templates.sh","validate-workflows.sh"]
-scripts_ps1_bom_failures=[]
-```
+File line counts (`wc -l`):
+- `.gsd/SPEC.md`: 223
+- `.gsd/ROADMAP.md`: 134
+- `.gsd/REQUIREMENTS.md`: 57
+- `.gsd/STATE.md`: 50
+- `.gsd/DECISIONS.md`: 79
+- `.gsd/JOURNAL.md`: 69
+- `.gsd/TODO.md`: 18
+- `.gsd/phases/2/RESEARCH.md`: 29
+- `.gsd/phases/2/2.1-PLAN.md`: 69
+- `.gsd/phases/2/2.2-PLAN.md`: 61
+- `.gsd/phases/2/2.1-SUMMARY.md`: 28
+- `.gsd/phases/2/2.2-SUMMARY.md`: 23
+- `docs/manual-whatsapp-capture.md`: 99
 
-### 4. Git Status, Branch & History Check
-- `git status --porcelain -uall`:
+### 3. Git Status, Branch & Reflog Check
+
+- `git status --porcelain -uall` (prior to updating `VERIFICATION.md`):
 ```text
  M .gsd/JOURNAL.md
  M .gsd/REQUIREMENTS.md
- M .gsd/ROADMAP.md
+ M .gsd/SPEC.md
  M .gsd/STATE.md
-?? .gsd/phases/2/2.1-SUMMARY.md
-?? .gsd/phases/2/2.2-SUMMARY.md
-?? docs/manual-whatsapp-capture.md
+ M .gsd/phases/2/2.1-SUMMARY.md
+ M .gsd/phases/2/2.2-SUMMARY.md
+ M docs/manual-whatsapp-capture.md
 ```
-- `git log --format="%H %ai %s"`:
-```text
-01db130bc0a42bcf008e1b9437cf9b332e95d2df 2026-12-13 17:39:01 +0530 docs: initialize GSD, phase 1 design, and phase 2 plans
-6df0e787e86f4dd02273ccaf7b29e609a7fca837 2026-12-13 10:57:34 +0530 Initial commit
-```
-- `git branch -vv`:
-```text
-* main 01db130 [origin/main: ahead 1] docs: initialize GSD, phase 1 design, and phase 2 plans
-```
-- Confirmed: Zero commits were made during Phase 2 execution (`17:51–17:55`), zero pushes to `origin/main` (`6df0e78`), and zero application code exists in tracked or untracked files.
+- `git ls-files -o --exclude-standard`: empty (`0` untracked files).
+- `git branch -vv`: `* main 1f5fce5 [origin/main] docs(phase-2): complete Google Sheets tracker and manual WhatsApp SOP`
+- `git reflog -n 5`: latest commit `1f5fce5` predates Phase 2 correction (`18:22–18:27`); zero commits and zero pushes occurred during the Phase 2 correction.
 
 ---
 
-## Anti-Patterns & Technical Notes (Non-Blocking)
+## Informational Notes (Non-Blocking)
 
-- ⚠️ **Google Sheets `values.*` API bypasses UI Data Validation (`2.2-SUMMARY.md`):** Testing invalid payloads via Google Sheets API v4 `values.update` (`run_bf823dcf`..`run_5c06406d`) revealed that raw API writes do not trigger Sheets UI `strict: true` Data Validation rejections (row 4 test artifact cleared via `run_8913ae30`). Manual UI edits are protected by `strict: true`, and Phases 3–5 Zapier workflows must enforce validation rules via Zapier Filters/Paths before writing.
-- ℹ️ **Bundled Phase 1 `.sh` script CRLF endings:** `scripts/*.sh` (installed in commit `01db130`, unmodified in Phase 2) contain CRLF line endings causing `bash scripts/validate-all.sh` to fail on POSIX shells; all 8 `.ps1` scripts pass UTF-8 BOM encoding checks (`scripts_ps1_bom_failures=[]`).
-
----
-
-## Human Verification / Owner Review Items
-
-### 1. Google Sheets UI & Synthetic Row Disposition
-**Test:** Open [VenturelyHub_Sales_Tracker_v1](https://docs.google.com/spreadsheets/d/1AEI0UHv56bRiL_4qyO0T7nKpQPh3xU7mfwqhP5LXvtQ/edit), verify `strict: true` dropdowns/rejections in the Google Sheets UI (e.g., invalid `stage`, `Nurture` with past/blank `next_step_date`, `Lost` with non-blank `next_step_date`), and decide whether to retain or clear the 3 `is_synthetic = TRUE` rows (`VH-20261213-T01`..`T03`) before real leads are entered.
-**Why human:** Subagents lack Zapier MCP access and browser access to the owner's Google Sheet UI.
-
-### 2. Pre-Phase 3 Owner Decisions & Blockers
-**Test:** Confirm `DEC-01` (Zapier plan tier), `DEC-02` (draft destination), and verify Phase 3 blockers `BLK-01` (website notification email), `BLK-02` (Operaa forwarding/IMAP), and `BLK-03` (Google Meet transcripts/Gemini notes).
-**Why human:** Account/admin settings external to this repository.
+- ℹ️ **Legacy shorthand in Phase 5 prose (`SPEC.md:196`, `ROADMAP.md:104`):** Section 6 (`SPEC.md:196`) and Phase 5 completion check (`ROADMAP.md:104`) still use the Phase 1 phrase `"matching dedupe_key"` / `"same dedupe_key"` when describing `Lost` reopening. Authoritative dedupe rules (`SPEC.md` lines 86, 98–110, 124, 185) explicitly prohibit using `Col U` as the sole lookup and require two-step `COL$F` → `COL$G` checks; tidy the Phase 5 prose when authoring Phase 5 plans.
+- ℹ️ **Pre-existing Phase 1 `.sh` CRLF endings (`scripts/*.sh`):** Unchanged since commit `01db130`; `bash scripts/validate-all.sh` fails on POSIX with exit code `2` due to `\r`, while all 8 `.ps1` scripts pass UTF-8 BOM checks and the Node GSD Doctor suite passes `145/145` (`100/100`).
 
 ---
 
 ## Verdict
 
-**PASS (`7/7` must-haves verified).** All local Phase 2 repository artifacts, `docs/manual-whatsapp-capture.md` operational SOP requirements, GSD Doctor structural checks, git boundary constraints (zero app code, zero Phase 2 execution commits, zero pushes), and recorded Zapier MCP run IDs in `2.1-SUMMARY.md` and `2.2-SUMMARY.md` are verified and consistent. Stop here for owner review before Phase 3.
+**PASS (`6/6` must-haves verified; GSD Doctor `100/100`).** Every corrected Phase 2 deliverable in the local repository and live `VenturelyHub_Sales_Tracker_v1` Google Sheet matches `.gsd/SPEC.md`, `.gsd/REQUIREMENTS.md`, `.gsd/ROADMAP.md`, `docs/manual-whatsapp-capture.md`, `.gsd/phases/2/2.1-SUMMARY.md`, and `.gsd/phases/2/2.2-SUMMARY.md`, with zero application code, zero Zaps, and uncommitted Phase 2 correction changes only.

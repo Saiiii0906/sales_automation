@@ -6,17 +6,17 @@ updated: 2026-12-13T14:37:16+05:30
 
 # Roadmap
 
-> **Current Phase:** 2 - System of Record & Manual WhatsApp Capture
-> **Status:** complete (awaiting review before Phase 3)
+> **Current Phase:** 4 - Proposal Drafting & Human-Review Gates
+> **Status:** complete (awaiting review before Phase 5)
 
 ## Must-Haves (from SPEC)
 
 - [x] GSD initialized and `SPEC.md` / `ROADMAP.md` / `STATE.md` aligned with confirmed constraints
 - [x] Google Sheets `Leads`, `Activity_Log`, `Error_Queue`, and `Config_Lookup` system of record with deduplication
 - [x] Safe manual capture SOP/form for both WhatsApp numbers (no WhatsApp account automation)
-- [ ] Calendar discovery tracking + Meet transcript capability check & manual call-notes fallback
-- [ ] Conditional verification of Operaa email forwarding & website admin notifications (no backend changes)
-- [ ] Draft-only proposal & follow-up workflows (Canva if verified, else Google Docs; blank pricing/scope/terms)
+- [x] Calendar discovery tracking + Meet transcript capability check & manual call-notes fallback
+- [x] Conditional verification of Operaa email forwarding & website admin notifications (no backend changes)
+- [x] Proposal-draft local Markdown blueprint & 5-point human-review gates (Canva autofill verified unsupported; blank pricing/scope/terms; follow-up emails out of scope per `DEC-02`)
 - [ ] `Lost` suppression/reopening, `Nurture` scheduled review drafts, and `Error_Queue` tested synthetically
 
 ---
@@ -56,39 +56,38 @@ updated: 2026-12-13T14:37:16+05:30
 ---
 
 ### Phase 3: Calendar Sync, Call Notes & Conditional Intake Verification
-**Status:** ⬜ Not Started
-**Objective:** Check Google account Meet transcript/Gemini notes capability, verify whether Operaa supports forwarding/IMAP and whether the website form sends parseable admin notifications, wire Google Calendar discovery tracking + manual call-notes fallback (plus automated Drive/Docs transcript or email intake only if verified).
+**Status:** ✅ Complete
+**Objective:** Verify Google account Meet transcript/Gemini notes capability, evaluate Calendar triggers for scheduling context only, document manual call-notes fallback (`docs/manual-call-notes.md`), prepare a disabled/unpublished Zapier draft workflow (`VenturelyHub Call Notes & Discovery Sync (Draft)`), and document safe admin verification questions for Website (`BLK-01`) and Operaa (`BLK-02`) without creating real Calendar events or activating triggers.
 **Depends on:** Phase 2
 **Requirements:** REQ-05, REQ-06
 **Plans:**
-- [ ] Plan 3.1: Capability verification (Google Meet transcripts/Gemini notes, Operaa forwarding/IMAP, website notification email check) and conditional gate updates in `Config_Lookup`
-- [ ] Plan 3.2: Build Google Calendar discovery linkage + manual call-notes summary & follow-up draft flow (plus conditional Drive transcript / email intake Zap if verified)
+- [x] Plan 3.1: Verify Meet/Website/Operaa routes safely and document active manual call-notes fallback (`docs/manual-call-notes.md`)
+- [x] Plan 3.2: Build and synthetically test a disabled/unpublished Zapier workflow draft (`is_synthetic = TRUE`) enforcing pre-write validation and two-step dedupe
 **Completion Check:**
-- Documented verification proof for Meet transcripts, Operaa forwarding/IMAP, and website email notifications.
-- Create a synthetic `[TEST] Discovery Call` Calendar event matching a synthetic lead → `stage` advances to `Discovery booked`.
-- Submit synthetic manual call notes (and synthetic Drive Doc if Meet transcripts are supported) → structured summary appended to `Leads.notes` and follow-up saved **only as a Draft** (0 emails sent).
+- Documented verification proof for Meet transcripts (`srisaikirantambalkar@gmail.com`, no `Meet Recordings` folder), Website (`BLK-01`), and Operaa (`BLK-02`), with `Config_Lookup` conditional flags kept `FALSE`.
+- Active manual call-notes SOP documented in `docs/manual-call-notes.md` (Calendar triggers evaluated for scheduling context only; zero real Calendar events created).
+- Disabled/unpublished Zapier workflow draft tested via `run_workflow_draft` with `is_synthetic = TRUE` inputs (valid call-notes update, pre-write validation failure, and shared collision), leaving workflow `enabled: false` and `triggers: []`.
 **Owner Actions Required:**
-- Connect Google Calendar (and Google Drive / Gmail if used) in Zapier.
-- Check Operaa Email Suite settings for forwarding rules or IMAP/SMTP availability (`BLK-02`).
-- Check admin inbox to confirm whether `venturelyhub.com/contact` emits a structured notification email (`BLK-01`).
-- Confirm Google Workspace Meet transcript / Gemini notes availability (`BLK-03`) without enabling live recording prematurely.
+- Review `docs/manual-call-notes.md` and ask the Website owner (`BLK-01`) & Operaa admin (`BLK-02`) the documented verification questions.
+- Confirm if you plan to upgrade to Google Workspace / Google AI plan for automated Meet transcripts later (`BLK-03`), or keep manual call notes for v1.0.
 
 ---
 
 ### Phase 4: Proposal Drafting & Human-Review Gates
-**Status:** ⬜ Not Started
-**Objective:** Verify Canva template integration support (falling back to Google Docs if unsupported), implement draft-only proposal generation triggered on `Proposal drafting`, and enforce blank/marked placeholders for unapproved pricing, scope, and terms alongside human-review follow-up drafts.
+**Status:** ✅ Complete
+**Objective:** Verify Canva template integration availability (`brand-templates` = `[]`, `autofill` capability absent -> `BLK-04`), implement the local Markdown proposal-content blueprint (`docs/proposal-blueprint.md`) + verified service catalog (`docs/venturelyhub-services-catalog.md`) without substituting Gmail/Google Docs, keep follow-up emails out of scope (`DEC-02`), enforce `Proposal drafting` + `is_synthetic = TRUE` guards + `[TBD — OWNER REVIEW]` commercial placeholders, and verify all 4 synthetic test cases.
 **Depends on:** Phase 3
-**Requirements:** REQ-07, REQ-08
+**Requirements:** REQ-07 (REQ-08 deferred pending `DEC-02`)
 **Plans:**
-- [ ] Plan 4.1: Verify Canva integration / Brand Template autofill capability (or finalize Google Docs template)
-- [ ] Plan 4.2: Build `Proposal drafting` workflow saving draft URL to `Leads.draft_link` with blank commercial placeholders
+- [x] Plan 4.1: Confirm Canva OAuth authorization and verify Brand Template autofill capability
+- [x] Plan 4.2: Build local Markdown proposal-content blueprint + 5-point human-review checklist and pass 4 synthetic test cases
 **Completion Check:**
-- Move a synthetic `Qualified` lead to `Proposal drafting` → draft URL written to `Leads.draft_link` within target run time.
-- Inspect generated draft → client name/company/service interest populated; pricing, scope, and terms are explicitly blank/marked `[TBD — OWNER REVIEW]`; **0 external messages sent**.
+- Canva route verified (either authorized & inspected, or documented blocker `BLK-04` using local Markdown blueprint fallback).
+- Proposal draft stops at saved draft / local blueprint marked `DRAFT — HUMAN REVIEW REQUIRED` with `[TBD — OWNER REVIEW]` placeholders (no invented pricing/scope/terms, no follow-up emails, 0 external sends).
+- All 4 synthetic test cases pass (`Proposal drafting` + blank commercial fields, wrong stage rejected, `is_synthetic = FALSE` rejected, missing/ambiguous service info flagged for human review).
 **Owner Actions Required:**
-- Confirm Canva plan and share existing proposal template references if testing Canva integration (`BLK-04`).
-- Optionally supply approved pricing, service scope, and terms if ready (`BLK-05`); otherwise confirm placeholder format.
+- Approve Canva OAuth connection (`https://mcp.zapier.com/api/v1/connect-auth/App205891CLIAPI?accountId=29633274`) OR instruct to skip Canva and use the local Markdown blueprint fallback.
+- Supply approved pricing, service scope, and terms when ready (`BLK-05`).
 
 ---
 
@@ -117,8 +116,8 @@ updated: 2026-12-13T14:37:16+05:30
 |---|---|---|---|
 | 1 - Project Setup & Architecture Design | ✅ Complete | 2/2 | 100% |
 | 2 - System of Record & Manual WhatsApp Capture | ✅ Complete | 2/2 | 100% |
-| 3 - Calendar Sync, Call Notes & Conditional Intake | ⬜ Not Started | 0/2 | — |
-| 4 - Proposal Drafting & Human-Review Gates | ⬜ Not Started | 0/2 | — |
+| 3 - Calendar Sync, Call Notes & Conditional Intake | ✅ Complete | 2/2 | 100% |
+| 4 - Proposal Drafting & Human-Review Gates | ✅ Complete | 2/2 | 100% |
 | 5 - Lost / Nurture Lifecycle & End-to-End Dry Run | ⬜ Not Started | 0/2 | — |
 
 ---
@@ -129,6 +128,6 @@ updated: 2026-12-13T14:37:16+05:30
 |---|---|---|---|
 | 1 | 2026-12-13 | 2026-12-13 | Phase 1 setup & design |
 | 2 | 2026-12-13 | 2026-12-13 | Phase 2 build & synthetic verification |
-| 3 | — | — | — |
-| 4 | — | — | — |
+| 3 | 2026-12-13 | 2026-12-13 | Phase 3 verification & disabled draft |
+| 4 | 2026-12-13 | 2026-12-13 | Canva check & local proposal blueprint |
 | 5 | — | — | — |

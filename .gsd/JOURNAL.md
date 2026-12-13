@@ -6,6 +6,56 @@
 
 ## Sessions
 
+## Session: 2026-12-13 23:12
+
+### Objective
+Plan, execute, and verify Phase 4 (Proposal Drafting & Human-Review Gates) without starting Phase 5, inventing commercial terms, sending proposals, or committing/pushing.
+
+### Accomplished
+- ✅ Verified connected Canva account (`02e6f48e-9957-8ef8-9298-aa3c4cd18d9a`) has 0 Brand Templates (`run_4f14862f`) and lacks `autofill` capability (`run_9e3c3919`); documented `BLK-04`.
+- ✅ Extracted verbatim VenturelyHub service verticals (`7` categories, `40` options) from `venturelyhub.com/contact` into `docs/venturelyhub-services-catalog.md`.
+- ✅ Authored `docs/proposal-blueprint.md` (`DRAFT — HUMAN REVIEW REQUIRED`, `[TBD — OWNER REVIEW]` commercial placeholders, 5-point human-review checklist, follow-up emails out of scope).
+- ✅ Passed all 4 synthetic Phase 4 tests (`VH-20261213-T01` draft sample, `VH-20261213-T03`/`T05` wrong-stage refusal, `is_synthetic = FALSE` empty/refusal, `VH-20261213-T08` missing service human-review flag in `Error_Queue`).
+
+### Verification
+- [x] Verified 0 Phase 4 Zaps created (`list_workflows` shows only Phase 3 disabled draft), 0 real leads modified, and 0 repository application code created (`CodeRabbit` N/A).
+- [x] Running GSD Phase 4 verification (`VERIFICATION.md`) without committing or pushing.
+
+---
+
+## Session: 2026-12-13 19:16
+
+### Objective
+Plan, execute, and verify Phase 3 (Calendar context evaluation, Meet transcript check & manual call-notes fallback, disabled draft workflow synthetic tests, and safe Website/Operaa verification checklists) without starting Phase 4, activating triggers, or committing/pushing.
+
+### Accomplished
+- ✅ Confirmed Zapier Google connections (`Google Calendar`, `Google Drive`, `Gmail`, `Google Sheets` connected; `Google Docs` & `Google Meet` unconnected) and verified no `Meet Recordings` folder exists (`run_d8a6c03d`).
+- ✅ Authored `docs/manual-call-notes.md` and aligned `.gsd/ROADMAP.md` Phase 3 with safety constraints.
+- ✅ Built disabled/unpublished Zapier workflow draft `VenturelyHub Call Notes & Discovery Sync (Draft)` (`01a26f8a-03d4-7b6b-ae7f-c1bea51d01e5`, `enabled: false`, `triggers: []`) and passed 3 synthetic `run_workflow_draft` tests (valid phone-only call-notes update, missing country-code rejection, and shared-email collision block).
+
+### Verification
+- [x] Confirmed `list_workflows` / `get_workflow` show `enabled: false` and `triggers: []`.
+- [x] Verified Sheet updates (`run_9e23af7c`, `run_da12226f`, `run_cdd9a8a5`) affect only `is_synthetic = TRUE` rows.
+- [x] Running GSD Phase 3 verification (`VERIFICATION.md`) without committing or pushing.
+
+---
+
+## Session: 2026-12-13 18:27
+
+### Objective
+Apply focused Phase 2 correction so deduplication checks `contact_email` (Col `F`) first and `contact_phone` (Col `G`) separately (keeping `dedupe_key` Col `U` helper-only), handle collisions and phone changes safely, require country codes without inventing one, and pass all 5 synthetic regression tests.
+
+### Accomplished
+- ✅ Preserved the 22-column `Leads` schema (`A`–`V`); formatted `Leads!G2:G1000` as Plain Text (`TEXT`) with `strict: true` `+<countrycode><digits>` validation and `Leads!F2:F1000` with lowercase-trimmed validation (`run_6d887f86`).
+- ✅ Updated `.gsd/SPEC.md`, `.gsd/REQUIREMENTS.md`, `docs/manual-whatsapp-capture.md`, and `Config_Lookup!K2:L7` (`run_7a581624`) with two-step lookup, shared-collision & changed-phone review rules, and pre-write Zapier validation requirements.
+- ✅ Passed all 5 synthetic regression cases (`VH-20261213-T01`..`T07`, `is_synthetic = TRUE`) with read-back evidence in `Leads`, `Activity_Log`, and `Error_Queue` (`run_26d2f9a2`, `run_6cd5614c`, `run_4c994372`, `run_46a4c9b2`, `run_c735ae5d`, `run_db9919f7`, `run_38849f7f`, `run_1d99b0f4`, `run_33601ac6`, `run_fcf4443b`).
+
+### Verification
+- [x] Verified 0 real records (`is_synthetic = FALSE` → `[]`) and 0 Zaps (`list_workflows` → `[]`).
+- [x] Re-running GSD Phase 2 verification (`VERIFICATION.md`) without committing or pushing.
+
+---
+
 ## Session: 2026-12-13 17:55
 
 ### Objective
