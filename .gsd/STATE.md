@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-13T17:35:41+05:30
+updated: 2026-12-13T17:55:00+05:30
 ---
 
 # Project State
@@ -8,18 +8,18 @@ updated: 2026-12-13T17:35:41+05:30
 
 **Milestone:** v1.0 — VenturelyHub Sales Automation
 **Phase:** 2 - System of Record & Manual WhatsApp Capture
-**Status:** paused (awaiting Google Sheets OAuth authorization)
-**Plan:** Phase 2 planned (`2.1-PLAN.md`, `2.2-PLAN.md`); paused at Task 1 of Plan 2.1
+**Status:** awaiting_approval (Phase 2 built & verified; stop before Phase 3)
+**Plan:** Plan 2.1 & 2.2 complete; awaiting owner review before Phase 3
 
 ## Last Action
 
-Verified Google routes via read-only Zapier MCP discovery (`GoogleSheetsV2CLIAPI` and `GoogleFormsCLIAPI` both have 0 connected accounts), wrote `.gsd/phases/2/RESEARCH.md`, `.gsd/phases/2/2.1-PLAN.md`, and `.gsd/phases/2/2.2-PLAN.md`, and paused before enabling actions or creating the Google Sheet.
+Connected `GoogleSheetsV2CLIAPI` (`024852ce-175f-8387-9113-2857c318b0b3`), created `VenturelyHub_Sales_Tracker_v1` (`1AEI0UHv56bRiL_4qyO0T7nKpQPh3xU7mfwqhP5LXvtQ`) with exact 4 tabs (`Leads`, `Activity_Log`, `Error_Queue`, `Config_Lookup`), data validation, conditional formatting, and `dedupe_key` normalization; authored `docs/manual-whatsapp-capture.md`; and completed synthetic verification (`is_synthetic = TRUE`).
 
 ## Next Steps
 
-1. Owner authorizes **Google Sheets (`GoogleSheetsV2CLIAPI`)** in Zapier via `https://mcp.zapier.com/api/v1/connect-auth/GoogleSheetsV2CLIAPI?accountId=29633274` after reviewing requested Google OAuth permissions.
-2. Resume Phase 2 execution (`/execute 2`): verify new connection ID, inspect exact `GoogleSheetsV2CLIAPI` write actions, create `VenturelyHub_Sales_Tracker_v1`, document manual WhatsApp capture, and run synthetic verification (`is_synthetic = TRUE`).
-3. Run `/verify 2` to produce `.gsd/phases/2/VERIFICATION.md` and stop before Phase 3.
+1. Owner reviews Phase 2 Sheet (`VenturelyHub_Sales_Tracker_v1`), `docs/manual-whatsapp-capture.md`, and `.gsd/phases/2/VERIFICATION.md`.
+2. Owner confirms whether to keep or clear the 3 `is_synthetic = TRUE` test rows before real enquiries are entered, and verifies `DEC-01` (Zapier plan), `DEC-02` (draft destination), plus Phase 3 blockers (`BLK-01`, `BLK-02`, `BLK-03`).
+3. When approved, run `/plan 3` for Phase 3 (Calendar Sync, Call Notes & Conditional Intake Verification).
 
 ## Active Decisions
 

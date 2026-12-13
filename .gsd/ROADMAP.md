@@ -7,13 +7,13 @@ updated: 2026-12-13T14:37:16+05:30
 # Roadmap
 
 > **Current Phase:** 2 - System of Record & Manual WhatsApp Capture
-> **Status:** paused (awaiting Google Sheets OAuth authorization)
+> **Status:** complete (awaiting review before Phase 3)
 
 ## Must-Haves (from SPEC)
 
 - [x] GSD initialized and `SPEC.md` / `ROADMAP.md` / `STATE.md` aligned with confirmed constraints
-- [ ] Google Sheets `Leads`, `Activity_Log`, `Error_Queue`, and `Config_Lookup` system of record with deduplication
-- [ ] Safe manual capture SOP/form for both WhatsApp numbers (no WhatsApp account automation)
+- [x] Google Sheets `Leads`, `Activity_Log`, `Error_Queue`, and `Config_Lookup` system of record with deduplication
+- [x] Safe manual capture SOP/form for both WhatsApp numbers (no WhatsApp account automation)
 - [ ] Calendar discovery tracking + Meet transcript capability check & manual call-notes fallback
 - [ ] Conditional verification of Operaa email forwarding & website admin notifications (no backend changes)
 - [ ] Draft-only proposal & follow-up workflows (Canva if verified, else Google Docs; blank pricing/scope/terms)
@@ -38,13 +38,13 @@ updated: 2026-12-13T14:37:16+05:30
 ---
 
 ### Phase 2: System of Record & Manual WhatsApp Capture
-**Status:** 🔄 In Progress (Paused at Google Sheets Authorization Gate)
+**Status:** ✅ Complete
 **Objective:** Build the `VenturelyHub_Sales_Tracker_v1` Google Sheet (`Leads`, `Activity_Log`, `Error_Queue`, `Config_Lookup`), authorize Google Sheets in Zapier, and build + test the manual capture SOP and synthetic verification rules for the two WhatsApp numbers (no Zaps created in Phase 2).
 **Depends on:** Phase 1 approval
 **Requirements:** REQ-02, REQ-03, REQ-04
 **Plans:**
-- [ ] Plan 2.1: Authorize Google Sheets (`GoogleSheetsV2CLIAPI`) and create `VenturelyHub_Sales_Tracker_v1` (`Leads`, `Activity_Log`, `Error_Queue`, `Config_Lookup`)
-- [ ] Plan 2.2: Document manual WhatsApp capture SOP and run synthetic verification (`is_synthetic = TRUE`)
+- [x] Plan 2.1: Authorize Google Sheets (`GoogleSheetsV2CLIAPI`) and create `VenturelyHub_Sales_Tracker_v1` (`Leads`, `Activity_Log`, `Error_Queue`, `Config_Lookup`)
+- [x] Plan 2.2: Document manual WhatsApp capture SOP and run synthetic verification (`is_synthetic = TRUE`)
 **Completion Check:**
 - Submit 2 synthetic manual intake entries (`whatsapp_business_manual` and `whatsapp_personal_manual`) with `is_synthetic = TRUE` → 2 clean rows in `Leads`.
 - Re-submit a synthetic duplicate (matching email first, then a second test matching phone-only) → **0 duplicate rows** created; existing row updated and `dedupe_merge` logged in `Activity_Log`.
@@ -116,7 +116,7 @@ updated: 2026-12-13T14:37:16+05:30
 | Phase | Status | Plans | Complete |
 |---|---|---|---|
 | 1 - Project Setup & Architecture Design | ✅ Complete | 2/2 | 100% |
-| 2 - System of Record & Manual WhatsApp Capture | ⬜ Not Started | 0/2 | — |
+| 2 - System of Record & Manual WhatsApp Capture | ✅ Complete | 2/2 | 100% |
 | 3 - Calendar Sync, Call Notes & Conditional Intake | ⬜ Not Started | 0/2 | — |
 | 4 - Proposal Drafting & Human-Review Gates | ⬜ Not Started | 0/2 | — |
 | 5 - Lost / Nurture Lifecycle & End-to-End Dry Run | ⬜ Not Started | 0/2 | — |
@@ -128,7 +128,7 @@ updated: 2026-12-13T14:37:16+05:30
 | Phase | Started | Completed | Duration |
 |---|---|---|---|
 | 1 | 2026-12-13 | 2026-12-13 | Phase 1 setup & design |
-| 2 | — | — | — |
+| 2 | 2026-12-13 | 2026-12-13 | Phase 2 build & synthetic verification |
 | 3 | — | — | — |
 | 4 | — | — | — |
 | 5 | — | — | — |
