@@ -22,8 +22,8 @@ Requirements derived from [SPEC.md](./SPEC.md) for the VenturelyHub Sales Automa
 | REQ-06 | Verify Operaa forwarding/IMAP and website form notification email routes safely without reading private mail or changing settings; document admin questions and keep conditional flags disabled | SPEC Goal 2 | Phase 3 | Complete |
 | REQ-07 | Verify Canva template integration capability; implement local Markdown proposal-content blueprint fallback (`docs/proposal-blueprint.md`) with 5-point human-review checklist, verified-only service catalog, and `[TBD — OWNER REVIEW]` commercial placeholders (keeping follow-up emails out of scope per `DEC-02`) | SPEC Goal 3 | Phase 4 | Complete |
 | REQ-08 | Follow-up email draft generation (deferred pending owner decision `DEC-02` on draft destination) | SPEC Goal 3 | Phase 4 | Deferred |
-| REQ-09 | Implement `Lost` reminder suppression + reopening workflow, `Nurture` scheduled reminder/draft workflow, and `Error_Queue` handling | SPEC Goal 4 | Phase 5 | Pending |
-| REQ-10 | Validate end-to-end pipeline using synthetic data (`is_synthetic = TRUE`) and prepare `Won` → Operaa handoff checklist (or API integration only if verified & approved) | SPEC Goals 1–4 | Phase 5 | Pending |
+| REQ-09 | Implement `Lost` reminder suppression + reopening workflow, `Nurture` scheduled reminder/draft workflow, and `Error_Queue` handling (staged as disabled Phase 5 Zapier draft) | SPEC Goal 4 | Phase 5 | Complete |
+| REQ-10 | Validate end-to-end pipeline using synthetic data (`is_synthetic = TRUE`) and prepare manual `Won` → Operaa handoff checklist (`BLK-06` gated) | SPEC Goals 1–4 | Phase 5 | Complete |
 
 ---
 
@@ -53,5 +53,5 @@ Requirements derived from [SPEC.md](./SPEC.md) for the VenturelyHub Sales Automa
 | REQ-06 | Phase 3 | Read-only route checks + admin verification checklists in `docs/manual-call-notes.md` (`Config_Lookup` flags `FALSE`) | Complete |
 | REQ-07 | Phase 4 | Canva API capability verification (`brand-templates` = `[]`), `docs/proposal-blueprint.md`, and 4 synthetic Phase 4 test cases | Complete |
 | REQ-08 | Phase 4 | Deferred pending `DEC-02` (Gmail Drafts vs. another destination) | Deferred |
-| REQ-09 | Phase 5 | Synthetic `Lost` suppression, `Lost` reopen, `Nurture` due-date draft, and `Error_Queue` test | Pending |
-| REQ-10 | Phase 5 | Full synthetic pipeline UAT + `Won` handoff verification | Pending |
+| REQ-09 | Phase 5 | Disabled Phase 5 draft `run_workflow_draft` tests (`mark_lost`, `suppressed`, `reopen_lost`, `run_nurture_reminder_check`, `validation_error`) | Complete |
+| REQ-10 | Phase 5 | 7-part end-to-end synthetic dry run + `docs/won-handoff-checklist.md` | Complete |

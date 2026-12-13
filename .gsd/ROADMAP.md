@@ -6,8 +6,8 @@ updated: 2026-12-13T14:37:16+05:30
 
 # Roadmap
 
-> **Current Phase:** 4 - Proposal Drafting & Human-Review Gates
-> **Status:** complete (awaiting review before Phase 5)
+> **Current Phase:** 5 - Lost / Nurture Lifecycle, Error Handling & End-to-End Dry Run
+> **Status:** complete (v1.0 dry run verified; blockers remain before live use)
 
 ## Must-Haves (from SPEC)
 
@@ -17,7 +17,7 @@ updated: 2026-12-13T14:37:16+05:30
 - [x] Calendar discovery tracking + Meet transcript capability check & manual call-notes fallback
 - [x] Conditional verification of Operaa email forwarding & website admin notifications (no backend changes)
 - [x] Proposal-draft local Markdown blueprint & 5-point human-review gates (Canva autofill verified unsupported; blank pricing/scope/terms; follow-up emails out of scope per `DEC-02`)
-- [ ] `Lost` suppression/reopening, `Nurture` scheduled review drafts, and `Error_Queue` tested synthetically
+- [x] `Lost` suppression/reopening, `Nurture` scheduled review drafts, and `Error_Queue` tested synthetically
 
 ---
 
@@ -92,13 +92,13 @@ updated: 2026-12-13T14:37:16+05:30
 ---
 
 ### Phase 5: Lost / Nurture Lifecycle, Error Handling & End-to-End Dry Run
-**Status:** ⬜ Not Started
-**Objective:** Implement `Nurture` scheduled reminder/draft creation, `Lost` reminder suppression + reopening logic, `Error_Queue` alerting, manual `Won` handoff checklist (or conditional Operaa API handoff if verified & approved), and full synthetic UAT.
+**Status:** ✅ Complete
+**Objective:** Implement disabled/unpublished `Lost` & `Nurture` lifecycle workflow draft (`01a2708c-5aec-7efb-873e-3112939bc7f4`), `docs/won-handoff-checklist.md` (manual `Won` → Operaa procedure), and execute the full 7-part synthetic dry run (`is_synthetic = TRUE`) while keeping all conditional/blocked integrations disabled.
 **Depends on:** Phase 4
 **Requirements:** REQ-09, REQ-10
 **Plans:**
-- [ ] Plan 5.1: Build `Nurture` scheduler (draft-only), `Lost` suppression & reopen handling, and `Error_Queue` alert path
-- [ ] Plan 5.2: End-to-end synthetic UAT + `Won` handoff procedure + cleanup of synthetic test rows
+- [x] Plan 5.1: Build disabled Lost/Nurture lifecycle Zapier draft & manual Won handoff checklist
+- [x] Plan 5.2: Execute 7-part synthetic dry run, GSD verification, and feature-branch Git handoff
 **Completion Check:**
 - Synthetic `Lost` lead receives 0 reminders when scheduler runs; synthetic inbound return on same `dedupe_key` reopens lead and increments `reopened_count` without duplicating rows.
 - Synthetic `Nurture` lead with `next_step_date = today` creates 1 reminder/draft for review and sends 0 external messages.
@@ -118,7 +118,7 @@ updated: 2026-12-13T14:37:16+05:30
 | 2 - System of Record & Manual WhatsApp Capture | ✅ Complete | 2/2 | 100% |
 | 3 - Calendar Sync, Call Notes & Conditional Intake | ✅ Complete | 2/2 | 100% |
 | 4 - Proposal Drafting & Human-Review Gates | ✅ Complete | 2/2 | 100% |
-| 5 - Lost / Nurture Lifecycle & End-to-End Dry Run | ⬜ Not Started | 0/2 | — |
+| 5 - Lost / Nurture Lifecycle & End-to-End Dry Run | ✅ Complete | 2/2 | 100% |
 
 ---
 
@@ -130,4 +130,4 @@ updated: 2026-12-13T14:37:16+05:30
 | 2 | 2026-12-13 | 2026-12-13 | Phase 2 build & synthetic verification |
 | 3 | 2026-12-13 | 2026-12-13 | Phase 3 verification & disabled draft |
 | 4 | 2026-12-13 | 2026-12-13 | Canva check & local proposal blueprint |
-| 5 | — | — | — |
+| 5 | 2026-12-13 | 2026-12-13 | Disabled lifecycle draft & 7-part dry run |
